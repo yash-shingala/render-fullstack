@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://render-fullstack-hpbh.onrender.com";
 
 const submitBtn = document.getElementById("submitBtn");
 const username = document.getElementById("username");
