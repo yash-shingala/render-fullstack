@@ -1,35 +1,84 @@
 
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 require("dotenv").config();
+
+const User = require("./models/user");
 
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Test API
-app.get("/", (req, res) => {
-    res.send("Backend is working!");
-});
+// Connect MongoDB
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log("MongoDB Connected!");
 
-// API to receive frontend data
-app.post("/api/user", (req, res) => {
+        const PORT = process.env.PORT || 5000;
 
-    const { name } = req.body;
-
-    res.json({
-        success: true,
-        message: "Data received successfully!",
-        username: name
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server running on ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.log(error);
+        process.exit(1);
     });
 
+// Home route
+app.get("/", (req, res) => {
+    res.send("Backend and MongoDB working!");
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
+// POST API - Save user
+app.post("/api/users", async (req, res) => {
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+    try {
+
+        const { name, email, age } = req.body;
+
+        const newUser = await User.create({
+            name,
+            email,
+            age
+        });
+
+        res.status(201).json({
+            message: "User saved successfully!",
+            user: newUser
+        });
+
+    } catch (error) {
+
+        res.status(400).json({
+            message: "Error saving user",
+            error: error.message
+        });
+
+    }
+
 });
+
+// GET API - Get all users
+app.get("/api/users", async (req, res) => {
+
+    try {
+
+        const users = await User.find();
+
+        res.json(users);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: "Error fetching users"
+        });
+
+    }
+
+});
+
+
+
